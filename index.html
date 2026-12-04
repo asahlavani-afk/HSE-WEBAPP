@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>سامانه جامع مدیریت HSE | پنل مدیریت و کارشناسان</title>
+
+    <!-- فونت وزیرمتن -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Vazirmatn', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+
+    <!-- آیکون‌های Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        input, select, textarea { user-select: text; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes slideUp {
+            from { transform: translateY(24px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .modal-animate { animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        @media print {
+            body * { visibility: hidden; }
+            #print-report-area, #print-report-area * { visibility: visible; }
+            #print-report-area {
+                position: fixed;
+                inset: 0;
+                width: 100%;
+                background: white !important;
+                padding: 14px !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                z-index: 99999;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+    <!-- ==================== صفحه ورود و احراز هویت (Login Screen) ==================== -->
+    <div id="login-screen" class="min-h-screen bg-slate-950 flex flex-col justify-center items-center p-4 relative overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,#1e293b,transparent_60%)]"></div>
+        
+        <div class="w-full max-w-md bg-slate-900/95 border border-slate-800 rounded-3xl p-6 shadow-2xl z-10 space-y-5">
+            <!-- لوگو و عنوان -->
+            <div class="text-center space-y-2">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 mx-auto flex items-center justify-center shadow-lg shadow-amber-500/20">
+                    <i data-lucide="shield-check" class="w-9 h-9"></i>
+                </div>
+                <h1 class="text-xl font-black text-white tracking-tight">سامانه یکپارچه مدیریت HSE</h1>
+                <p class="text-xs text-slate-400">ورود به پنل مدیریت و ثبت گزارش‌های عملیاتی</p>
+            </div>
+
+            <!-- انتخاب نوع پنل ورود -->
+            <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800">
+                <button type="button" onclick="switchLoginRole('officer')" id="login-tab-officer" class="py-2.5 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 shadow transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="hard-hat" class="w-4 h-4"></i>
+                    <span>ورود کارشناس HSE</span>
+                </button>
+                <button type="button" onclick="switchLoginRole('manager')" id="login-tab-manager" class="py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="shield" class="w-4 h-4"></i>
+                    <span>ورود مدیر HSE</span>
+                </button>
+            </div>
+
+            <!-- فرم ورود کارشناس HSE -->
+            <form id="officer-login-form" onsubmit="handleOfficerLogin(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">نام و نام خانوادگی کارشناس *</label>
+                    <input type="text" id="login-officer-name" required placeholder="مثال: مهندس علی رضایی" class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-amber-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">کد پرسنلی</label>
+                        <input type="text" id="login-officer-code" placeholder="مثال: 40512" class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl px-3.5 py-2.5 text-xs text-center focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">رمز ورود کارشناس *</label>
+                        <input type="password" id="login-officer-pin" inputmode="numeric" required value="1111" class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl px-3.5 py-2.5 text-xs text-center tracking-widest focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-400 bg-slate-950/70 p-2.5 rounded-xl border border-slate-800/80">
+                    رمز پیش‌فرض کارشناسان: <strong class="text-amber-400 font-mono">1111</strong> (کارشناس صرفاً مجاز به ثبت دیتا است)
+                </p>
+                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs py-3.5 rounded-xl shadow-lg shadow-amber-500/20 active:scale-98 transition">
+                    ورود به پنل ثبت گزارش کارشناس
+                </button>
+            </form>
+
+            <!-- فرم ورود مدیر HSE -->
+            <form id="manager-login-form" onsubmit="handleManagerLogin(event)" class="hidden space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">نام مدیر HSE</label>
+                    <input type="text" id="login-manager-name" required value="مدیر ارشد HSE" class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">رمز عبور پنل مدیریت *</label>
+                    <input type="password" id="login-manager-pin" inputmode="numeric" required placeholder="رمز عبور مدیر را وارد کنید" class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl px-3.5 py-2.5 text-sm text-center tracking-widest focus:outline-none focus:border-indigo-500">
+                </div>
+                <p class="text-[11px] text-slate-400 bg-slate-950/70 p-2.5 rounded-xl border border-slate-800/80">
+                    رمز پیش‌فرض پنل مدیریت: <strong class="text-indigo-400 font-mono">1234</strong> (قابل تغییر در تنظیمات مدیریت)
+                </p>
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs py-3.5 rounded-xl shadow-lg shadow-indigo-600/25 active:scale-98 transition">
+                    ورود به پنل جامع مدیریت HSE
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== محیط اصلی اپلیکیشن (پس از ورود) ==================== -->
+    <div id="app-shell" class="hidden pb-24">
+
+        <!-- نوار بالای برنامه (App Bar) -->
+        <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-lg border-b border-slate-800 no-print">
+            <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div id="header-role-icon" class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shadow-md font-black">
+                        <i data-lucide="shield-check" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-extrabold text-sm sm:text-base tracking-tight" id="header-panel-title">پنل کارشناس HSE</h1>
+                            <span id="header-sync-pill" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-slate-700">
+                                0 در صف
+                            </span>
+                        </div>
+                        <p id="header-user-info" class="text-[11px] text-slate-400 mt-0.5">-</p>
+                    </div>
+                </div>
+
+                <button onclick="logoutUser()" class="flex items-center gap-1.5 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 active:scale-95 transition px-3 py-2 rounded-xl text-xs font-bold">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span>خروج</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ==================== بخش ۱: نمای اختصاصی پنل کارشناس HSE (فقط ورود دیتا) ==================== -->
+        <main id="officer-workspace" class="hidden max-w-3xl mx-auto px-4 pt-4 space-y-4 no-print">
+
+            <!-- تب کارشناس ۱: ثبت گزارش‌های جدید -->
+            <section id="off-tab-entry" class="space-y-4">
+                <div class="bg-gradient-to-l from-slate-800 to-slate-900 text-white rounded-2xl p-4 shadow-md border border-slate-700">
+                    <span class="text-[10px] uppercase tracking-wider text-amber-400 font-extrabold">دسترسی کارشناس میدانی</span>
+                    <h2 class="text-base font-extrabold mt-1">ثبت اطلاعات و گزارش‌های عملیاتی HSE</h2>
+                    <p class="text-xs text-slate-300 mt-1">داده‌های ثبت‌شده پس از ارسال، در کارتابل <strong>مدیر HSE</strong> جهت بررسی و تأیید نهایی قرار می‌گیرند.</p>
+                </div>
+
+                <!-- ۳ دکمه بزرگ ورود داده برای کارشناس -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button onclick="openPeriodicReportModal()" class="bg-white hover:bg-indigo-50/50 p-4 rounded-2xl shadow-sm border-2 border-indigo-100 hover:border-indigo-500 text-right transition active:scale-98 flex sm:flex-col items-center sm:items-start gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow">
+                            <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-extrabold text-sm text-slate-900">ثبت گزارش دوره‌ای HSE</h3>
+                            <p class="text-[11px] text-slate-500 mt-0.5">فرم جامع ۲۹ ردیفی (ماهانه / هفتگی)</p>
+                        </div>
+                    </button>
+
+                    <button onclick="openAnomalyModal()" class="bg-white hover:bg-amber-50/50 p-4 rounded-2xl shadow-sm border-2 border-amber-100 hover:border-amber-500 text-right transition active:scale-98 flex sm:flex-col items-center sm:items-start gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 shadow">
+                            <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-extrabold text-sm text-slate-900">ثبت آنومالی / ناایمنی</h3>
+                            <p class="text-[11px] text-slate-500 mt-0.5">ثبت سریع میدانی همراه با تصویر</p>
+                        </div>
+                    </button>
+
+                    <button onclick="openIncidentModal()" class="bg-white hover:bg-rose-50/50 p-4 rounded-2xl shadow-sm border-2 border-rose-100 hover:border-rose-500 text-right transition active:scale-98 flex sm:flex-col items-center sm:items-start gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow">
+                            <i data-lucide="siren" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-extrabold text-sm text-slate-900">ثبت حادثه / شبه‌حادثه</h3>
+                            <p class="text-[11px] text-slate-500 mt-0.5">گزارش LTI، کمک‌های اولیه و Near-Miss</p>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- خلاصه وضعیت ارسال‌های کارشناس -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                    <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                        <i data-lucide="history" class="w-4 h-4 text-slate-600"></i>
+                        <span>آخرین موارد ثبت‌شده توسط شما و وضعیت تأیید مدیر</span>
+                    </h3>
+                    <div id="officer-recent-submissions" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- تب کارشناس ۲: سوابق ثبت‌شده من -->
+            <section id="off-tab-myitems" class="hidden space-y-4">
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-900">سوابق ثبت‌شده من</h2>
+                    <p class="text-xs text-slate-500">مشاهده وضعیت تأیید گزارش‌ها و موارد نیازمند اصلاح</p>
+                </div>
+                <div id="officer-all-submissions" class="space-y-3"></div>
+            </section>
+
+            <!-- تب کارشناس ۳: ارسال به مدیر / سرور -->
+            <section id="off-tab-send" class="hidden space-y-4">
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-900">ارسال اطلاعات به مدیر HSE و سرور</h2>
+                    <p class="text-xs text-slate-500">انتقال داده‌های ثبت‌شده به سیستم مدیر یا همگام‌سازی آنلاین</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                    <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="send" class="w-4 h-4 text-amber-600"></i>
+                        <span>ارسال فایل گزارش به مدیر (بدون نیاز به سرور)</span>
+                    </h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        روی دکمه زیر بزنید تا فایل سبک گزارش‌های شما ساخته شود؛ سپس آن را در واتساپ، تلگرام یا ایتا برای مدیر HSE ارسال کنید تا در پنل مدیریت بارگذاری و تأیید شود.
+                    </p>
+                    <button onclick="exportJSONBackup()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs py-3.5 rounded-xl shadow flex items-center justify-center gap-2 active:scale-98 transition">
+                        <i data-lucide="share-2" class="w-4 h-4 text-amber-400"></i>
+                        <span>دریافت فایل گزارش جهت ارسال به مدیر</span>
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                    <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="server" class="w-4 h-4 text-emerald-600"></i>
+                        <span>همگام‌سازی مستقیم با کامپیوتر سرور</span>
+                    </h3>
+                    <div class="flex gap-2">
+                        <input type="url" id="off-server-url" dir="ltr" placeholder="https://hse-server.trycloudflare.com" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-left">
+                        <button onclick="saveServerUrlFromInput('off-server-url')" class="bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl">ذخیره</button>
+                    </div>
+                    <button onclick="triggerManualSync()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-2">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        <span>ارسال صف داده‌ها به سرور مرکزی</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- ==================== بخش ۲: نمای اختصاصی پنل مدیریت HSE (تأیید + گزارش‌گیری + مدیریت پروژه‌ها) ==================== -->
+        <main id="manager-workspace" class="hidden max-w-3xl mx-auto px-4 pt-4 space-y-4 no-print">
+
+            <!-- تب مدیر ۱: داشبورد شاخص‌ها و گزارش‌گیری کلان -->
+            <section id="mgr-tab-dashboard" class="space-y-4">
+                
+                <!-- فیلترهای گزارش‌گیری مدیریتی -->
+                <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="filter" class="w-3.5 h-3.5 text-indigo-600"></i>
+                            <span>فیلتر محاسبه شاخص‌ها و گزارش‌گیری:</span>
+                        </span>
+                        <select id="mgr-filter-approval" onchange="renderManagerDashboard()" class="bg-indigo-50 text-indigo-900 border border-indigo-200 rounded-lg px-2 py-1 text-[11px] font-bold">
+                            <option value="approved_only">فقط گزارش‌های تأییدشده</option>
+                            <option value="all" selected>همه گزارش‌ها (تأییدشده + منتظر)</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="mgr-filter-project" onchange="renderManagerDashboard()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold">
+                            <option value="all">همه پروژه‌ها / طرح‌ها</option>
+                        </select>
+                        <select id="mgr-filter-contractor" onchange="renderManagerDashboard()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold">
+                            <option value="all">همه شرکت‌های پیمانکار</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- کارت شاخص‌های کلیدی عملکرد (LTIR OSHA, LTIR IOGP, TRIR, Closure Rate) -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-1.5">
+                                <i data-lucide="gauge" class="w-4 h-4 text-indigo-600"></i>
+                                <span>شاخص‌های کلیدی عملکرد (بر اساس فیلتر انتخابی)</span>
+                            </h3>
+                            <p id="mgr-kpi-subtitle" class="text-[11px] text-slate-500 mt-0.5">تجمیع نفر-ساعت و حوادث</p>
+                        </div>
+                        <button onclick="exportToCSV('periodic_reports')" class="text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                            <span>اکسل</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <!-- LTIR OSHA -->
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-bold text-slate-700">LTIR (OSHA)</span>
+                                <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-bold">۲۰۰,۰۰۰</span>
+                            </div>
+                            <div id="mgr-kpi-ltir-osha" class="text-xl font-black text-slate-900 mt-1.5" dir="ltr">0.00</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">ضریب استاندارد OSHA</div>
+                        </div>
+
+                        <!-- LTIR IOGP -->
+                        <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-bold text-indigo-950">LTIR (IOGP)</span>
+                                <span class="text-[9px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold">۱,۰۰۰,۰۰۰</span>
+                            </div>
+                            <div id="mgr-kpi-ltir-iogp" class="text-xl font-black text-indigo-700 mt-1.5" dir="ltr">0.00</div>
+                            <div class="text-[10px] text-indigo-500 mt-0.5">استاندارد نفت و گاز</div>
+                        </div>
+
+                        <!-- TRIR -->
+                        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-bold text-amber-950">شاخص TRIR</span>
+                                <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">Recordable</span>
+                            </div>
+                            <div id="mgr-kpi-trir-osha" class="text-xl font-black text-amber-700 mt-1.5" dir="ltr">0.00</div>
+                            <div id="mgr-kpi-trir-iogp" class="text-[10px] text-amber-700 mt-0.5" dir="ltr">IOGP: 0.00</div>
+                        </div>
+
+                        <!-- نرخ بستن آنومالی‌ها -->
+                        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-bold text-emerald-950">نرخ بستن آنومالی</span>
+                                <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
+                            </div>
+                            <div id="mgr-kpi-closure" class="text-xl font-black text-emerald-700 mt-1.5" dir="ltr">0%</div>
+                            <div id="mgr-kpi-closure-sub" class="text-[10px] text-emerald-600 mt-0.5">0 از 0 مورد</div>
+                        </div>
+                    </div>
+
+                    <!-- خلاصه نفر-ساعت و حوادث تجمیعی -->
+                    <div class="grid grid-cols-3 gap-2 pt-1 text-center text-[11px] bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+                        <div>
+                            <span class="text-slate-500 block">مجموع نفر-ساعت</span>
+                            <strong id="mgr-sum-hours" class="text-slate-900 font-black text-xs">0</strong>
+                        </div>
+                        <div class="border-r border-slate-200">
+                            <span class="text-slate-500 block">تعداد LTI</span>
+                            <strong id="mgr-sum-lti" class="text-rose-600 font-black text-xs">0</strong>
+                        </div>
+                        <div class="border-r border-slate-200">
+                            <span class="text-slate-500 block">حوادث Recordable</span>
+                            <strong id="mgr-sum-rec" class="text-amber-600 font-black text-xs">0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- هشدار موارد منتظر تأیید مدیریت -->
+                <div onclick="switchManagerTab('approvals')" class="cursor-pointer bg-amber-500 text-slate-950 rounded-2xl p-4 shadow-md flex items-center justify-between active:scale-98 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-slate-950 text-amber-400 flex items-center justify-center font-black">
+                            <i data-lucide="inbox" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-black text-sm">صندوق بررسی و تأیید گزارش‌های کارشناسان</h4>
+                            <p id="mgr-pending-banner-text" class="text-xs font-semibold opacity-85">0 مورد در انتظار بررسی و تأیید شماست</p>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                </div>
+
+                <!-- جدول رتبه‌بندی پیمانکاران -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-sm text-slate-900">عملکرد و امتیاز پیمانکاران</h3>
+                        <button onclick="switchManagerTab('projects')" class="text-xs text-indigo-600 font-bold">مدیریت پیمانکاران</button>
+                    </div>
+                    <div id="mgr-dashboard-contractors" class="space-y-2"></div>
+                </div>
+            </section>
+
+            <!-- تب مدیر ۲: صندوق تأیید گزارش‌ها، آنومالی‌ها و حوادث -->
+            <section id="mgr-tab-approvals" class="hidden space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900">صندوق تأیید و کنترل گزارش‌ها</h2>
+                        <p class="text-xs text-slate-500">بررسی داده‌های واردشده توسط کارشناسان، تأیید یا ارجاع جهت اصلاح</p>
+                    </div>
+                    <button onclick="openPeriodicReportModal()" class="bg-indigo-600 text-white font-bold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>گزارش جدید</span>
+                    </button>
+                </div>
+
+                <!-- زیرتب‌های صندوق تأیید -->
+                <div class="grid grid-cols-3 gap-1 bg-slate-200 p-1 rounded-2xl">
+                    <button onclick="switchApprovalSubTab('reports')" id="appr-sub-reports" class="py-2 rounded-xl text-xs font-extrabold bg-white text-slate-900 shadow-xs">
+                        گزارش‌های HSE (<span id="cnt-appr-rep">0</span>)
+                    </button>
+                    <button onclick="switchApprovalSubTab('anomalies')" id="appr-sub-anomalies" class="py-2 rounded-xl text-xs font-bold text-slate-600">
+                        آنومالی‌ها (<span id="cnt-appr-anom">0</span>)
+                    </button>
+                    <button onclick="switchApprovalSubTab('incidents')" id="appr-sub-incidents" class="py-2 rounded-xl text-xs font-bold text-slate-600">
+                        حوادث (<span id="cnt-appr-inc">0</span>)
+                    </button>
+                </div>
+
+                <div id="mgr-approvals-container" class="space-y-3"></div>
+            </section>
+
+            <!-- تب مدیر ۳: مدیریت و ویرایش طرح‌ها/پروژه‌ها و پیمانکاران -->
+            <section id="mgr-tab-projects" class="hidden space-y-4">
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-900">مدیریت طرح‌ها، پروژه‌ها و پیمانکاران</h2>
+                    <p class="text-xs text-slate-500">افزودن، ویرایش و مدیریت لیست‌هایی که در پنل کارشناسان نمایش داده می‌شود</p>
+                </div>
+
+                <!-- بخش مدیریت پروژه‌ها -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                        <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-1.5">
+                            <i data-lucide="folder-kanban" class="w-4 h-4 text-indigo-600"></i>
+                            <span>لیست طرح‌ها و پروژه‌ها</span>
+                        </h3>
+                        <button onclick="openProjectModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>طرح / پروژه جدید</span>
+                        </button>
+                    </div>
+                    <div id="mgr-projects-list" class="space-y-2"></div>
+                </div>
+
+                <!-- بخش مدیریت پیمانکاران -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                        <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-1.5">
+                            <i data-lucide="hard-hat" class="w-4 h-4 text-amber-600"></i>
+                            <span>لیست شرکت‌های پیمانکار</span>
+                        </h3>
+                        <button onclick="openContractorModal()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1">
+                            <i data-lucide="plus" class="w-3.5 h-3.5 text-amber-400"></i>
+                            <span>پیمانکار جدید</span>
+                        </button>
+                    </div>
+                    <div id="mgr-contractors-list" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- تب مدیر ۴: گزارش‌گیری، خروجی اکسل، ادغام فایل کارشناسان و تنظیمات رمز -->
+            <section id="mgr-tab-reports" class="hidden space-y-4">
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-900">گزارش‌گیری رسمی، تجمیع و تنظیمات</h2>
+                    <p class="text-xs text-slate-500">دریافت فایل‌های کارشناسان، خروجی اکسل و تنظیمات امنیتی</p>
+                </div>
+
+                <!-- تجمیع و دریافت فایل‌های کارشناسان -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                    <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="folder-sync" class="w-4 h-4 text-indigo-600"></i>
+                        <span>دریافت و ادغام فایل‌های ارسالی کارشناسان (JSON)</span>
+                    </h3>
+                    <p class="text-xs text-slate-500">فایل‌هایی که کارشناسان از گوشی خود ارسال کرده‌اند را اینجا انتخاب کنید تا به صندوق تأیید شما اضافه شوند.</p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label class="cursor-pointer bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-3 px-3 rounded-xl shadow flex items-center justify-center gap-1.5 active:scale-98 transition">
+                            <i data-lucide="upload" class="w-4 h-4"></i>
+                            <span>بارگذاری فایل کارشناس</span>
+                            <input type="file" accept=".json" onchange="importJSONBackup(event)" class="hidden">
+                        </label>
+                        <button onclick="exportJSONBackup()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-xs py-3 px-3 rounded-xl flex items-center justify-center gap-1.5">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>پشتیبان کامل کل سیستم</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- خروجی اکسل CSV -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                    <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+                        <span>خروجی اکسل استاندارد فارسی (Excel CSV)</span>
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button onclick="exportToCSV('periodic_reports')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3 px-3 rounded-xl flex items-center justify-center gap-1.5">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>اکسل گزارش‌های ۲۹ ردیفی</span>
+                        </button>
+                        <button onclick="exportToCSV('anomalies')" class="bg-amber-50 text-amber-900 border border-amber-200 font-bold text-xs py-3 px-3 rounded-xl flex items-center justify-center gap-1.5">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>اکسل آنومالی‌ها</span>
+                        </button>
+                        <button onclick="exportToCSV('incidents')" class="bg-rose-50 text-rose-900 border border-rose-200 font-bold text-xs py-3 px-3 rounded-xl flex items-center justify-center gap-1.5">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>اکسل حوادث</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- تنظیمات سرور و تغییر رمز عبور -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                    <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-700"></i>
+                        <span>تنظیمات رمز عبور و سرور مرکزی</span>
+                    </h3>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">رمز ورود پنل مدیریت:</label>
+                            <input type="text" id="set-manager-pin" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-center font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">رمز ورود کارشناسان:</label>
+                            <input type="text" id="set-officer-pin" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-center font-mono">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">آدرس کامپیوتر سرور مرکزی:</label>
+                        <input type="url" id="mgr-server-url" dir="ltr" placeholder="https://hse-server.trycloudflare.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-left">
+                    </div>
+                    <button onclick="saveSecurityAndServerSettings()" class="w-full bg-slate-900 text-white font-bold text-xs py-2.5 rounded-xl">ذخیره تنظیمات امنیتی و سرور</button>
+                </div>
+            </section>
+        </main>
+
+        <!-- نوار ناوبری پایین مخصوص کارشناس -->
+        <nav id="officer-bottom-nav" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-lg no-print">
+            <div class="max-w-3xl mx-auto grid grid-cols-3 h-16">
+                <button onclick="switchOfficerTab('entry')" data-offtab="entry" class="off-nav-btn flex flex-col items-center justify-center gap-1 text-amber-600 font-extrabold">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    <span class="text-[11px]">ثبت گزارش جدید</span>
+                </button>
+                <button onclick="switchOfficerTab('myitems')" data-offtab="myitems" class="off-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium">
+                    <i data-lucide="list-checks" class="w-5 h-5"></i>
+                    <span class="text-[11px]">سوابق ثبت‌شده من</span>
+                </button>
+                <button onclick="switchOfficerTab('send')" data-offtab="send" class="off-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium">
+                    <i data-lucide="send" class="w-5 h-5"></i>
+                    <span class="text-[11px]">ارسال به مدیر / سرور</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- نوار ناوبری پایین مخصوص مدیر HSE -->
+        <nav id="manager-bottom-nav" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-lg no-print">
+            <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
+                <button onclick="switchManagerTab('dashboard')" data-mgrtab="dashboard" class="mgr-nav-btn flex flex-col items-center justify-center gap-1 text-indigo-600 font-extrabold">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                    <span class="text-[10px]">داشبورد و شاخص‌ها</span>
+                </button>
+                <button onclick="switchManagerTab('approvals')" data-mgrtab="approvals" class="mgr-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium">
+                    <div class="relative">
+                        <i data-lucide="check-square" class="w-5 h-5"></i>
+                        <span id="mgr-nav-badge" class="hidden absolute -top-1.5 -right-2.5 px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 text-[9px] font-black">0</span>
+                    </div>
+                    <span class="text-[10px]">تأیید گزارش‌ها</span>
+                </button>
+                <button onclick="switchManagerTab('projects')" data-mgrtab="projects" class="mgr-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium">
+                    <i data-lucide="building-2" class="w-5 h-5"></i>
+                    <span class="text-[10px]">طرح و پیمانکار</span>
+                </button>
+                <button onclick="switchManagerTab('reports')" data-mgrtab="reports" class="mgr-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium">
+                    <i data-lucide="file-output" class="w-5 h-5"></i>
+                    <span class="text-[10px]">گزارش‌گیری و تنظیم</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- ==================== مودال ۱: افزودن / ویرایش طرح و پروژه (پنل مدیریت) ==================== -->
+    <div id="project-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center no-print">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 modal-animate space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="proj-modal-title" class="font-extrabold text-base text-slate-900">افزودن طرح / پروژه جدید</h3>
+                <button onclick="closeProjectModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="submitProjectForm(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="proj-edit-id" value="">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">نام طرح / پروژه *</label>
+                    <input type="text" id="proj-name" required placeholder="مثال: طرح بازسازی 9 و 10" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 font-bold">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">کد پروژه</label>
+                        <input type="text" id="proj-code" placeholder="PRJ-0910" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">وضعیت پروژه</label>
+                        <select id="proj-active" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold">
+                            <option value="true">فعال (قابل انتخاب برای کارشناس)</option>
+                            <option value="false">غیرفعال / خاتمه‌یافته</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">محدوده عملیاتی / کارفرما</label>
+                    <input type="text" id="proj-client" placeholder="مثال: پالایشگاه فاز ۹ و ۱۰" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+                </div>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeProjectModal()" class="w-1/3 bg-slate-100 text-slate-700 font-bold py-3 rounded-xl">انصراف</button>
+                    <button type="submit" class="w-2/3 bg-indigo-600 text-white font-extrabold py-3 rounded-xl shadow">ذخیره پروژه</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== مودال ۲: افزودن / ویرایش پیمانکار (پنل مدیریت) ==================== -->
+    <div id="contractor-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center no-print">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 modal-animate space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="cont-modal-title" class="font-extrabold text-base text-slate-900">افزودن / ویرایش شرکت پیمانکار</h3>
+                <button onclick="closeContractorModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="submitContractorForm(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="cont-edit-id" value="">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">نام شرکت پیمانکار *</label>
+                    <input type="text" id="cont-name" required placeholder="مثال: پایندان" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 font-bold">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">شماره قرارداد</label>
+                        <input type="text" id="cont-contract" placeholder="CNT-1405-01" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">تعداد پرسنل</label>
+                        <input type="number" id="cont-workers" value="150" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">سرپرست HSE پیمانکار *</label>
+                        <input type="text" id="cont-hse-lead" required placeholder="مهندس مرادی" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">امتیاز پایه ممیزی (از ۱۰۰)</label>
+                        <input type="number" id="cont-audit-score" min="0" max="100" value="90" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">وضعیت پیمانکار</label>
+                    <select id="cont-active" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold">
+                        <option value="true">فعال (نمایش در لیست ثبت کارشناسان)</option>
+                        <option value="false">غیرفعال / اتمام قرارداد</option>
+                    </select>
+                </div>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeContractorModal()" class="w-1/3 bg-slate-100 text-slate-700 font-bold py-3 rounded-xl">انصراف</button>
+                    <button type="submit" class="w-2/3 bg-slate-900 text-white font-extrabold py-3 rounded-xl shadow">ذخیره اطلاعات پیمانکار</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== مودال ۳: فرم جامع گزارش ۲۹ ردیفی HSE (مشترک کارشناس و مدیر) ==================== -->
+    <div id="periodic-report-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-end sm:items-center justify-center no-print">
+        <div class="bg-white w-full max-w-2xl max-h-[94vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-4 sm:p-6 modal-animate space-y-4">
+            
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 sticky top-0 bg-white z-20">
+                <div>
+                    <h3 id="rep-modal-title" class="font-extrabold text-base text-slate-900">ثبت گزارش ماهانه / هفتگی HSE</h3>
+                    <p class="text-[11px] text-slate-500">محاسبه خودکار شاخص‌های LTIR (OSHA و IOGP)، TRIR و نرخ بستن آنومالی‌ها</p>
+                </div>
+                <button onclick="closePeriodicReportModal()" class="p-2 rounded-full bg-slate-100 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+
+            <!-- نوار پیش‌نمایش زنده شاخص‌ها -->
+            <div class="bg-slate-900 text-white rounded-2xl p-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center sticky top-14 z-10 border border-slate-700">
+                <div>
+                    <span class="text-[10px] text-slate-400 block">LTIR (OSHA ۲۰۰k)</span>
+                    <strong id="live-ltir-osha" class="text-sm font-black text-amber-400" dir="ltr">0.00</strong>
+                </div>
+                <div class="border-r border-slate-700">
+                    <span class="text-[10px] text-slate-400 block">LTIR (IOGP ۱M)</span>
+                    <strong id="live-ltir-iogp" class="text-sm font-black text-indigo-300" dir="ltr">0.00</strong>
+                </div>
+                <div class="border-r border-slate-700">
+                    <span class="text-[10px] text-slate-400 block">TRIR (OSHA/IOGP)</span>
+                    <strong id="live-trir" class="text-xs font-black text-rose-300" dir="ltr">0.00 / 0.00</strong>
+                </div>
+                <div class="border-r border-slate-700">
+                    <span class="text-[10px] text-slate-400 block">نرخ بستن آنومالی</span>
+                    <strong id="live-closure" class="text-sm font-black text-emerald-400" dir="ltr">0%</strong>
+                </div>
+            </div>
+
+            <form id="periodic-report-form" onsubmit="submitPeriodicReport(event)" oninput="updateLiveReportKPIs()" class="space-y-4 text-xs">
+                <input type="hidden" id="rep-edit-id" value="">
+
+                <!-- ۱. اطلاعات پایه (انتخاب از لیست پروژه‌ها و پیمانکاران تعریف‌شده توسط مدیر) -->
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-3">
+                    <h4 class="font-extrabold text-slate-800 border-b border-slate-200 pb-2">۱. مشخصات پروژه، شرکت و دوره گزارش</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">۱. نام پروژه *</label>
+                            <select id="rep-projectName" required class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold"></select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">۲. نام شرکت / پیمانکار *</label>
+                            <select id="rep-companyName" required class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold"></select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">۳. سال *</label>
+                            <input type="number" id="rep-year" value="1405" required class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-center font-bold">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">۴. ماه *</label>
+                            <input type="number" id="rep-month" min="1" max="12" value="9" required class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-center font-bold">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">۵. هفته‌ی سال (۰ = ماهانه)</label>
+                            <input type="number" id="rep-week" min="0" max="53" value="0" required class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-center font-bold">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ۲. آمار نفر-ساعت کارکرد -->
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-3">
+                    <h4 class="font-extrabold text-slate-800 border-b border-slate-200 pb-2">۲. آمار نفر-ساعت کارکرد</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">۶. کل نفر ساعت کارکرد *</label>
+                            <input type="number" id="rep-totalManHours" min="0" required class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 font-extrabold">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">۷. نفر ساعت آواربرداری</label>
+                            <input type="number" id="rep-debrisManHours" min="0" value="0" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">۸. نفر ساعت بدون حادثه</label>
+                            <input type="number" id="rep-safeManHours" min="0" value="0" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ۳. آمار حوادث -->
+                <div class="bg-rose-50/50 p-3.5 rounded-2xl border border-rose-200 space-y-3">
+                    <h4 class="font-extrabold text-rose-900 border-b border-rose-200 pb-2">۳. آمار حوادث و شبه‌حوادث</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">تعداد LTI *</label>
+                            <input type="number" id="rep-ltiCount" min="0" value="0" required class="w-full bg-white border border-rose-300 rounded-xl px-2 py-2 text-center font-extrabold text-rose-700">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">حوادث Recordable *</label>
+                            <input type="number" id="rep-recordableCount" min="0" value="0" required class="w-full bg-white border border-rose-300 rounded-xl px-2 py-2 text-center font-extrabold text-rose-700">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">حوادث جدی/فوتی (SIF)</label>
+                            <input type="number" id="rep-sifCount" min="0" value="0" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-center">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">تعداد شبه‌حادثه</label>
+                            <input type="number" id="rep-nearMissCount" min="0" value="0" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-center">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ۴. آنومالی‌ها و مانورها -->
+                <div class="bg-emerald-50/40 p-3.5 rounded-2xl border border-emerald-200 space-y-3">
+                    <h4 class="font-extrabold text-emerald-950 border-b border-emerald-200 pb-2">۴. آنومالی‌ها و مانورهای اضطراری</h4>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">آنومالی صادرشده *</label>
+                            <input type="number" id="rep-anomaliesIssued" min="0" value="0" required class="w-full bg-white border border-emerald-300 rounded-xl px-3 py-2 text-center font-extrabold">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">آنومالی بسته شده *</label>
+                            <input type="number" id="rep-anomaliesClosed" min="0" value="0" required class="w-full bg-white border border-emerald-300 rounded-xl px-3 py-2 text-center font-extrabold">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">مانور آتش‌نشانی</label>
+                            <input type="number" id="rep-fireDrills" min="0" value="0" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-center">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">مانور نشت گاز</label>
+                            <input type="number" id="rep-gasDrills" min="0" value="0" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-center">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">مانور تخلیه اضطراری</label>
+                            <input type="number" id="rep-evacDrills" min="0" value="0" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-center">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ۵. جلسات PSSR، آموزش‌ها و مجوز کار -->
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-3">
+                    <h4 class="font-extrabold text-slate-800 border-b border-slate-200 pb-2">۵. جلسات PSSR، آموزش‌ها و پروانه‌های کار</h4>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">جلسات PSSR برگزارشده</label>
+                            <input type="number" id="rep-pssrMeetings" min="0" value="0" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-center">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">چک‌لیست PSSR بسته‌شده</label>
+                            <input type="number" id="rep-pssrClosed" min="0" value="0" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-center">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">موارد Action Plan PSSR</label>
+                            <input type="number" id="rep-pssrActionPlan" min="0" value="0" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-center">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">نفر ساعت آموزش HSE</label>
+                            <input type="number" id="rep-trainingHours" min="0" value="0" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-center">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">تعداد TBM</label>
+                            <input type="number" id="rep-tbmCount" min="0" value="0" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-center">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">تعداد HSE Induction</label>
+                            <input type="number" id="rep-inductionCount" min="0" value="0" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-center">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">پروانه کار صادرشده</label>
+                            <input type="number" id="rep-ptwCount" min="0" value="0" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-center">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ۶. نفرات و ناوگان امدادی HSE -->
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-3">
+                    <h4 class="font-extrabold text-slate-800 border-b border-slate-200 pb-2">۶. نفرات و تجهیزات امدادی HSE</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">نفرات HSE</label>
+                            <input type="number" id="rep-hseStaff" min="0" value="0" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-center">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">نفرات کلینیک</label>
+                            <input type="number" id="rep-clinicStaff" min="0" value="0" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-center">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">نفرات آتش‌نشان</label>
+                            <input type="number" id="rep-firefighters" min="0" value="0" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-center">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">تعداد آمبولانس</label>
+                            <input type="number" id="rep-ambulances" min="0" value="0" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-center">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">خودروی آتش‌نشانی</label>
+                            <input type="number" id="rep-fireTrucks" min="0" value="0" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-center">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex gap-2 sticky bottom-0 bg-white py-2 border-t border-slate-100">
+                    <button type="button" onclick="closePeriodicReportModal()" class="w-1/3 bg-slate-100 text-slate-700 font-bold py-3 rounded-xl">انصراف</button>
+                    <button type="submit" class="w-2/3 bg-indigo-600 text-white font-extrabold py-3 rounded-xl shadow-lg">ثبت و ارسال جهت تأیید</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== مودال ۴: پیش‌نمایش فرم رسمی ۲۹ ردیفی و چاپ (PDF) ==================== -->
+    <div id="formal-report-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-end sm:items-center justify-center">
+        <div class="bg-white w-full max-w-xl max-h-[94vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-4 sm:p-6 modal-animate space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 no-print">
+                <h3 class="font-extrabold text-sm text-slate-900">پیش‌نمایش فرم رسمی گزارش HSE</h3>
+                <div class="flex items-center gap-2">
+                    <button onclick="window.print()" class="bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                        <i data-lucide="printer" class="w-3.5 h-3.5 text-amber-400"></i>
+                        <span>چاپ / PDF</span>
+                    </button>
+                    <button onclick="closeFormalReportModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+            </div>
+
+            <div id="print-report-area" class="bg-white p-3 sm:p-5 border border-slate-300 rounded-xl space-y-4">
+                <div class="text-center border-b-2 border-slate-800 pb-3">
+                    <h2 id="formal-title" class="text-lg font-black text-slate-900">گزارش ماهانه‌ی HSE</h2>
+                    <p id="formal-subtitle" class="text-xs text-slate-500 mt-1">-</p>
+                    <div id="formal-approval-stamp" class="mt-2 inline-block text-[11px] font-extrabold px-3 py-0.5 rounded-full"></div>
+                </div>
+
+                <div id="formal-kpis-box" class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-100 p-2.5 rounded-xl border border-slate-300 text-center"></div>
+
+                <div id="formal-rows-table" class="divide-y divide-slate-200 border border-slate-300 rounded-lg overflow-hidden text-xs"></div>
+
+                <div class="flex justify-between items-center pt-4 text-[11px] text-slate-600">
+                    <span id="formal-footer-author">تنظیم‌کننده: -</span>
+                    <span id="formal-footer-approver">تأییدکننده: -</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== مودال ۵: ثبت آنومالی میدانی ==================== -->
+    <div id="anomaly-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center no-print">
+        <div class="bg-white w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 modal-animate space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-extrabold text-base text-slate-900">ثبت آنومالی / عدم انطباق میدانی</h3>
+                <button onclick="closeAnomalyModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="submitAnomaly(event)" class="space-y-3 text-xs">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">پروژه *</label>
+                        <select id="anom-project" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold"></select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">پیمانکار *</label>
+                        <select id="anom-contractor" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold"></select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">نوع مورد *</label>
+                        <select id="anom-type" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                            <option value="شرایط ناایمن (Unsafe Condition)">شرایط ناایمن</option>
+                            <option value="عمل ناایمن (Unsafe Act)">عمل ناایمن</option>
+                            <option value="نقص پرمیت (PTW)">نقص پرمیت</option>
+                            <option value="عدم استفاده از PPE">عدم استفاده از PPE</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">سطح ریسک *</label>
+                        <select id="anom-risk" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold">
+                            <option value="low">کم</option>
+                            <option value="medium" selected>متوسط</option>
+                            <option value="high">بالا</option>
+                            <option value="critical">بحرانی (توقف کار)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">موقعیت دقیق *</label>
+                    <input type="text" id="anom-location" required placeholder="مثال: پایپرک شرقی - تراز ۶ متر" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">شرح عدم انطباق *</label>
+                    <textarea id="anom-desc" rows="2" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"></textarea>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">اقدام اصلاحی پیشنهادی *</label>
+                    <input type="text" id="anom-action" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">تصویر مستندات</label>
+                    <label class="cursor-pointer flex items-center justify-center gap-1.5 bg-slate-100 border border-dashed border-slate-400 rounded-xl py-2.5 px-3 font-semibold">
+                        <i data-lucide="camera" class="w-4 h-4 text-amber-600"></i>
+                        <span id="photo-label-text">گرفتن عکس / انتخاب از گالری</span>
+                        <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(event)" class="hidden">
+                    </label>
+                </div>
+                <div id="photo-preview-container" class="hidden relative rounded-xl overflow-hidden border border-slate-200">
+                    <img id="photo-preview-img" src="" class="w-full h-32 object-cover">
+                    <button type="button" onclick="clearUploadedPhoto()" class="absolute top-2 left-2 bg-rose-600 text-white px-2 py-1 rounded-lg text-xs">حذف</button>
+                </div>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeAnomalyModal()" class="w-1/3 bg-slate-100 text-slate-700 font-bold py-3 rounded-xl">انصراف</button>
+                    <button type="submit" class="w-2/3 bg-amber-500 text-slate-950 font-extrabold py-3 rounded-xl shadow">ثبت و ارسال آنومالی</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== مودال ۶: ثبت حادثه / شبه‌حادثه ==================== -->
+    <div id="incident-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center no-print">
+        <div class="bg-white w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 modal-animate space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-extrabold text-base text-rose-700">ثبت حادثه / شبه‌حادثه</h3>
+                <button onclick="closeIncidentModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="submitIncident(event)" class="space-y-3 text-xs">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">دسته‌بندی *</label>
+                        <select id="inc-category" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold">
+                            <option value="Near-Miss">شبه حادثه (Near-Miss)</option>
+                            <option value="First-Aid">کمک‌های اولیه (Recordable)</option>
+                            <option value="Medical-Treatment">درمان پزشکی (Recordable)</option>
+                            <option value="LTI">حادثه ناتوان‌کننده (LTI)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">پیمانکار *</label>
+                        <select id="inc-contractor" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold"></select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">پروژه *</label>
+                        <select id="inc-project" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold"></select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">تاریخ و ساعت *</label>
+                        <input type="text" id="inc-datetime" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">شرح رویداد *</label>
+                    <textarea id="inc-desc" rows="2" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"></textarea>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">علت ریشه‌ای *</label>
+                    <input type="text" id="inc-rootcause" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">اقدام پیشگیرانه (CAPA) *</label>
+                    <input type="text" id="inc-capa" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                </div>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeIncidentModal()" class="w-1/3 bg-slate-100 text-slate-700 font-bold py-3 rounded-xl">انصراف</button>
+                    <button type="submit" class="w-2/3 bg-rose-600 text-white font-extrabold py-3 rounded-xl shadow">ثبت و ارسال حادثه</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نوتیفیکیشن شناور (Toast) -->
+    <div id="toast-box" class="fixed top-16 inset-x-4 max-w-md mx-auto z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-4 no-print">
+        <div id="toast-inner" class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-xs font-bold">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+            <span id="toast-message">عملیات انجام شد</span>
+        </div>
+    </div>
+
+    <!-- ==================== منطق برنامه و کنترل دسترسی دوپنله ==================== -->
+    <script>
+        const STORAGE_KEY = 'hse_enterprise_db_v3';
+
+        const defaultState = {
+            security: {
+                managerPin: '1234',
+                officerPin: '1111',
+                serverUrl: ''
+            },
+            session: {
+                isLoggedIn: false,
+                role: 'officer', // 'officer' | 'manager'
+                userName: '',
+                personnelCode: ''
+            },
+            projects: [
+                { id: 'p_1', name: 'طرح بازسازی 9 و 10', code: 'PRJ-0910', client: 'پالایشگاه گاز', active: true },
+                { id: 'p_2', name: 'واحد ۱۶۰ (تصفیه گاز)', code: 'PRJ-160', client: 'مجتمع گازی', active: true }
+            ],
+            contractors: [
+                { id: 'c_1', name: 'پایندان', contractNo: 'CNT-1405-09', workers: 340, hseLead: 'مهندس سجاد مرادی', baseAuditScore: 95, active: true },
+                { id: 'c_2', name: 'پترو سازه جنوب', contractNo: 'CNT-1405-14', workers: 185, hseLead: 'مهندس مریم کاظمی', baseAuditScore: 88, active: true }
+            ],
+            periodicReports: [
+                {
+                    id: 'REP-1405-09-37',
+                    projectId: 'p_1',
+                    projectName: 'طرح بازسازی 9 و 10',
+                    contractorId: 'c_1',
+                    companyName: 'پایندان',
+                    year: 1405,
+                    month: 9,
+                    week: 37,
+                    totalManHours: 832350,
+                    debrisManHours: 617000,
+                    safeManHours: 832350,
+                    pssrMeetings: 5,
+                    pssrClosed: 0,
+                    pssrActionPlan: 0,
+                    trainingHours: 8910,
+                    tbmCount: 18870,
+                    inductionCount: 4409,
+                    ptwCount: 2387,
+                    hseStaff: 12,
+                    clinicStaff: 0,
+                    firefighters: 0,
+                    ambulances: 0,
+                    fireTrucks: 0,
+                    ltiCount: 0,
+                    recordableCount: 0,
+                    sifCount: 0,
+                    nearMissCount: 0,
+                    fireDrills: 1,
+                    gasDrills: 1,
+                    evacDrills: 2,
+                    anomaliesIssued: 581,
+                    anomaliesClosed: 575,
+                    createdBy: 'مهندس علی رضایی',
+                    createdAt: '۱۴۰۵/۰۹/۳۰',
+                    approvalStatus: 'pending', // 'pending' | 'approved' | 'revision'
+                    managerNote: '',
+                    approvedBy: '',
+                    syncStatus: 'pending_sync'
+                }
+            ],
+            anomalies: [
+                {
+                    id: 'ANM-101',
+                    project: 'طرح بازسازی 9 و 10',
+                    contractorId: 'c_1',
+                    type: 'شرایط ناایمن (Unsafe Condition)',
+                    risk: 'critical',
+                    location: 'داربست ضلع غربی برج جذب - تراز ۱۲ متر',
+                    description: 'نبود تگ سبز داربست و عدم نصب گاردریل میانی در سکوی کار در ارتفاع.',
+                    correctiveAction: 'توقف فوری کار روی داربست تا زمان بازرسی و نصب تگ سبز.',
+                    status: 'open',
+                    approvalStatus: 'pending',
+                    managerNote: '',
+                    createdBy: 'مهندس علی رضایی',
+                    createdAt: '۱۴۰۵/۰۹/۱۲',
+                    photo: null,
+                    syncStatus: 'pending_sync'
+                }
+            ],
+            incidents: [
+                {
+                    id: 'INC-201',
+                    category: 'Near-Miss',
+                    project: 'طرح بازسازی 9 و 10',
+                    contractorId: 'c_1',
+                    datetime: '۱۴۰۵/۰۹/۱۱ - ۱۵:۱۰',
+                    description: 'سقوط یک آچار فرانسه از لبه سقف مخزن به داخل محوطه فنس‌کشی شده بدون برخورد به نفرات.',
+                    rootCause: 'عدم استفاده از بند نگهدارنده ابزار هنگام کار در ارتفاع.',
+                    capa: 'الزام تمام نفرات به استفاده از کیف ابزار کمری و بند نگهدارنده.',
+                    approvalStatus: 'approved',
+                    managerNote: '',
+                    reportedBy: 'مهندس علی رضایی',
+                    syncStatus: 'synced'
+                }
+            ]
+        };
+
+        let appState = loadState();
+        let currentOfficerTab = 'entry';
+        let currentManagerTab = 'dashboard';
+        let currentApprovalSubTab = 'reports';
+        let tempUploadedPhoto = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultState));
+                    return JSON.parse(JSON.stringify(defaultState));
+                }
+                return JSON.parse(raw);
+            } catch (e) {
+                return JSON.parse(JSON.stringify(defaultState));
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                showToast('خطا در ذخیره‌سازی حافظه مرورگر', 'error');
+            }
+        }
+
+        function formatNumber(num) {
+            return Number(num || 0).toLocaleString('en-US');
+        }
+
+        function showToast(msg, type = 'success') {
+            const box = document.getElementById('toast-box');
+            const inner = document.getElementById('toast-inner');
+            document.getElementById('toast-message').textContent = msg;
+            inner.className = type === 'error'
+                ? 'bg-rose-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-rose-700 flex items-center gap-2.5 text-xs font-bold'
+                : 'bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-xs font-bold';
+            box.classList.remove('opacity-0', '-translate-y-4');
+            box.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                box.classList.add('opacity-0', '-translate-y-4');
+                box.classList.remove('opacity-100', 'translate-y-0');
+            }, 3200);
+        }
+
+        // ==================== سیستم ورود و خروج (Authentication) ====================
+        function switchLoginRole(role) {
+            const tabOff = document.getElementById('login-tab-officer');
+            const tabMgr = document.getElementById('login-tab-manager');
+            const formOff = document.getElementById('officer-login-form');
+            const formMgr = document.getElementById('manager-login-form');
+
+            if (role === 'officer') {
+                tabOff.className = 'py-2.5 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 shadow transition flex items-center justify-center gap-1.5';
+                tabMgr.className = 'py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5';
+                formOff.classList.remove('hidden');
+                formMgr.classList.add('hidden');
+            } else {
+                tabMgr.className = 'py-2.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow transition flex items-center justify-center gap-1.5';
+                tabOff.className = 'py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5';
+                formMgr.classList.remove('hidden');
+                formOff.classList.add('hidden');
+            }
+        }
+
+        function handleOfficerLogin(e) {
+            e.preventDefault();
+            const name = document.getElementById('login-officer-name').value.trim();
+            const code = document.getElementById('login-officer-code').value.trim();
+            const pin = document.getElementById('login-officer-pin').value.trim();
+
+            if (pin !== appState.security.officerPin) {
+                showToast('رمز ورود کارشناس اشتباه است!', 'error');
+                return;
+            }
+            appState.session = { isLoggedIn: true, role: 'officer', userName: name, personnelCode: code };
+            saveState();
+            bootWorkspace();
+            showToast(`خوش آمدید ${name}`);
+        }
+
+        function handleManagerLogin(e) {
+            e.preventDefault();
+            const name = document.getElementById('login-manager-name').value.trim() || 'مدیر HSE';
+            const pin = document.getElementById('login-manager-pin').value.trim();
+
+            if (pin !== appState.security.managerPin) {
+                showToast('رمز عبور پنل مدیریت اشتباه است!', 'error');
+                return;
+            }
+            appState.session = { isLoggedIn: true, role: 'manager', userName: name, personnelCode: 'MGR' };
+            saveState();
+            bootWorkspace();
+            showToast('ورود به پنل مدیریت HSE انجام شد.');
+        }
+
+        function logoutUser() {
+            appState.session.isLoggedIn = false;
+            saveState();
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('login-manager-pin').value = '';
+            lucide.createIcons();
+        }
+
+        function bootWorkspace() {
+            if (!appState.session.isLoggedIn) {
+                document.getElementById('login-screen').classList.remove('hidden');
+                document.getElementById('app-shell').classList.add('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+
+            const isManager = appState.session.role === 'manager';
+            const iconBox = document.getElementById('header-role-icon');
+
+            if (isManager) {
+                iconBox.className = 'w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md';
+                document.getElementById('header-panel-title').textContent = 'پنل جامع مدیریت HSE';
+                document.getElementById('header-user-info').textContent = `${appState.session.userName} | دسترسی: تأیید، گزارش‌گیری و مدیریت`;
+                document.getElementById('officer-workspace').classList.add('hidden');
+                document.getElementById('officer-bottom-nav').classList.add('hidden');
+                document.getElementById('manager-workspace').classList.remove('hidden');
+                document.getElementById('manager-bottom-nav').classList.remove('hidden');
+                switchManagerTab(currentManagerTab);
+            } else {
+                iconBox.className = 'w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shadow-md';
+                document.getElementById('header-panel-title').textContent = 'پنل کارشناس HSE';
+                document.getElementById('header-user-info').textContent = `${appState.session.userName} ${appState.session.personnelCode ? '(کد: ' + appState.session.personnelCode + ')' : ''}`;
+                document.getElementById('manager-workspace').classList.add('hidden');
+                document.getElementById('manager-bottom-nav').classList.add('hidden');
+                document.getElementById('officer-workspace').classList.remove('hidden');
+                document.getElementById('officer-bottom-nav').classList.remove('hidden');
+                switchOfficerTab(currentOfficerTab);
+            }
+
+            updateHeaderQueueBadge();
+            lucide.createIcons();
+        }
+
+        function updateHeaderQueueBadge() {
+            const pendingCount =
+                appState.periodicReports.filter(r => r.approvalStatus === 'pending').length +
+                appState.anomalies.filter(a => a.approvalStatus === 'pending').length +
+                appState.incidents.filter(i => i.approvalStatus === 'pending').length;
+
+            document.getElementById('header-sync-pill').textContent = `${pendingCount} منتظر تأیید`;
+            const mgrBadge = document.getElementById('mgr-nav-badge');
+            if (pendingCount > 0) {
+                mgrBadge.textContent = pendingCount;
+                mgrBadge.classList.remove('hidden');
+            } else {
+                mgrBadge.classList.add('hidden');
+            }
+        }
+
+        // ==================== موتور محاسبه شاخص‌های LTIR, TRIR و نرخ بستن آنومالی ====================
+        function calculateReportKPIs(rep) {
+            const hours = Number(rep.totalManHours) || 0;
+            const lti = Number(rep.ltiCount) || 0;
+            const rec = Number(rep.recordableCount) || 0;
+            const issued = Number(rep.anomaliesIssued) || 0;
+            const closed = Number(rep.anomaliesClosed) || 0;
+
+            const ltirOsha = hours > 0 ? ((lti * 200000) / hours) : 0;
+            const ltirIogp = hours > 0 ? ((lti * 1000000) / hours) : 0;
+            const trirOsha = hours > 0 ? ((rec * 200000) / hours) : 0;
+            const trirIogp = hours > 0 ? ((rec * 1000000) / hours) : 0;
+            const closureRate = issued > 0 ? ((closed / issued) * 100) : 0;
+
+            return {
+                ltirOsha: ltirOsha.toFixed(2),
+                ltirIogp: ltirIogp.toFixed(2),
+                trirOsha: trirOsha.toFixed(2),
+                trirIogp: trirIogp.toFixed(2),
+                closureRate: closureRate.toFixed(2),
+                closureRateNum: closureRate
+            };
+        }
+
+        function getApprovalBadgeHTML(status) {
+            if (status === 'approved') {
+                return '<span class="text-[10px] px-2 py-0.5 rounded-full font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">تأیید شده ✓</span>';
+            }
+            if (status === 'revision') {
+                return '<span class="text-[10px] px-2 py-0.5 rounded-full font-extrabold bg-rose-100 text-rose-800 border border-rose-200">نیاز به اصلاح!</span>';
+            }
+            return '<span class="text-[10px] px-2 py-0.5 rounded-full font-extrabold bg-amber-100 text-amber-800 border border-amber-200">در انتظار تأیید مدیر</span>';
+        }
+
+        // ==================== منطق پنل کارشناس HSE ====================
+        function switchOfficerTab(tab) {
+            currentOfficerTab = tab;
+            ['entry', 'myitems', 'send'].forEach(t => document.getElementById(`off-tab-${t}`).classList.add('hidden'));
+            document.getElementById(`off-tab-${tab}`).classList.remove('hidden');
+
+            document.querySelectorAll('.off-nav-btn').forEach(btn => {
+                btn.className = btn.dataset.offtab === tab
+                    ? 'off-nav-btn flex flex-col items-center justify-center gap-1 text-amber-600 font-extrabold'
+                    : 'off-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium';
+            });
+
+            renderOfficerWorkspace();
+            lucide.createIcons();
+        }
+
+        function renderOfficerWorkspace() {
+            const myName = appState.session.userName;
+            const myReports = appState.periodicReports.filter(r => r.createdBy === myName);
+            const myAnomalies = appState.anomalies.filter(a => a.createdBy === myName);
+            const myIncidents = appState.incidents.filter(i => i.reportedBy === myName);
+
+            const combined = [
+                ...myReports.map(r => ({ kind: 'گزارش HSE', id: r.id, title: `${r.projectName} - ${r.companyName} (سال ${r.year} ماه ${r.month})`, status: r.approvalStatus, note: r.managerNote, raw: r, type: 'report' })),
+                ...myAnomalies.map(a => ({ kind: 'آنومالی', id: a.id, title: a.description, status: a.approvalStatus, note: a.managerNote, raw: a, type: 'anomaly' })),
+                ...myIncidents.map(i => ({ kind: 'حادثه', id: i.id, title: `${i.category}: ${i.description}`, status: i.approvalStatus, note: i.managerNote, raw: i, type: 'incident' }))
+            ];
+
+            const renderCards = (items) => {
+                if (!items.length) return '<div class="text-center text-xs text-slate-400 py-6">هنوز موردی توسط شما ثبت نشده است.</div>';
+                return items.map(item => `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-extrabold text-slate-700">${item.kind} (${item.id})</span>
+                            ${getApprovalBadgeHTML(item.status)}
+                        </div>
+                        <p class="text-xs font-bold text-slate-900 line-clamp-2">${item.title}</p>
+                        ${item.note ? `<div class="text-[11px] bg-rose-50 text-rose-800 border border-rose-200 p-2 rounded-lg"><strong>یادداشت مدیر:</strong> ${item.note}</div>` : ''}
+                        ${(item.type === 'report' && item.status !== 'approved') ? `
+                            <button onclick="editPeriodicReport('${item.id}')" class="text-[11px] text-indigo-600 font-bold hover:underline pt-1">ویرایش گزارش ←</button>
+                        ` : ''}
+                    </div>
+                `).join('');
+            };
+
+            document.getElementById('officer-recent-submissions').innerHTML = renderCards(combined.slice(0, 4));
+            document.getElementById('officer-all-submissions').innerHTML = renderCards(combined);
+            document.getElementById('off-server-url').value = appState.security.serverUrl || '';
+        }
+
+        // ==================== منطق پنل مدیریت HSE ====================
+        function switchManagerTab(tab) {
+            currentManagerTab = tab;
+            ['dashboard', 'approvals', 'projects', 'reports'].forEach(t => document.getElementById(`mgr-tab-${t}`).classList.add('hidden'));
+            document.getElementById(`mgr-tab-${tab}`).classList.remove('hidden');
+
+            document.querySelectorAll('.mgr-nav-btn').forEach(btn => {
+                btn.className = btn.dataset.mgrtab === tab
+                    ? 'mgr-nav-btn flex flex-col items-center justify-center gap-1 text-indigo-600 font-extrabold'
+                    : 'mgr-nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium';
+            });
+
+            if (tab === 'dashboard') renderManagerDashboard();
+            if (tab === 'approvals') renderManagerApprovals();
+            if (tab === 'projects') renderManagerProjectsAndContractors();
+            if (tab === 'reports') renderManagerSettingsTab();
+
+            updateHeaderQueueBadge();
+            lucide.createIcons();
+        }
+
+        function renderManagerDashboard() {
+            // پر کردن فیلترهای پروژه و پیمانکار
+            const projSel = document.getElementById('mgr-filter-project');
+            const contSel = document.getElementById('mgr-filter-contractor');
+            const prevProj = projSel.value;
+            const prevCont = contSel.value;
+
+            projSel.innerHTML = `<option value="all">همه پروژه‌ها / طرح‌ها</option>` +
+                appState.projects.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+            contSel.innerHTML = `<option value="all">همه شرکت‌های پیمانکار</option>` +
+                appState.contractors.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+
+            if ([...projSel.options].some(o => o.value === prevProj)) projSel.value = prevProj;
+            if ([...contSel.options].some(o => o.value === prevCont)) contSel.value = prevCont;
+
+            const approvalFilter = document.getElementById('mgr-filter-approval').value;
+            const selectedProj = projSel.value;
+            const selectedCont = contSel.value;
+
+            const filteredReports = appState.periodicReports.filter(r => {
+                if (approvalFilter === 'approved_only' && r.approvalStatus !== 'approved') return false;
+                if (selectedProj !== 'all' && r.projectName !== selectedProj) return false;
+                if (selectedCont !== 'all' && r.companyName !== selectedCont) return false;
+                return true;
+            });
+
+            // تجمیع اعداد گزارش‌های فیلترشده برای محاسبه شاخص‌ها
+            const agg = filteredReports.reduce((acc, r) => {
+                acc.totalManHours += Number(r.totalManHours) || 0;
+                acc.ltiCount += Number(r.ltiCount) || 0;
+                acc.recordableCount += Number(r.recordableCount) || 0;
+                acc.anomaliesIssued += Number(r.anomaliesIssued) || 0;
+                acc.anomaliesClosed += Number(r.anomaliesClosed) || 0;
+                return acc;
+            }, { totalManHours: 0, ltiCount: 0, recordableCount: 0, anomaliesIssued: 0, anomaliesClosed: 0 });
+
+            const kpis = calculateReportKPIs(agg);
+
+            document.getElementById('mgr-kpi-subtitle').textContent = `بر اساس ${filteredReports.length} گزارش دوره‌ای انتخاب‌شده`;
+            document.getElementById('mgr-kpi-ltir-osha').textContent = kpis.ltirOsha;
+            document.getElementById('mgr-kpi-ltir-iogp').textContent = kpis.ltirIogp;
+            document.getElementById('mgr-kpi-trir-osha').textContent = kpis.trirOsha;
+            document.getElementById('mgr-kpi-trir-iogp').textContent = `IOGP: ${kpis.trirIogp}`;
+            document.getElementById('mgr-kpi-closure').textContent = `${kpis.closureRate}%`;
+            document.getElementById('mgr-kpi-closure-sub').textContent = `${formatNumber(agg.anomaliesClosed)} از ${formatNumber(agg.anomaliesIssued)} مورد`;
+
+            document.getElementById('mgr-sum-hours').textContent = formatNumber(agg.totalManHours);
+            document.getElementById('mgr-sum-lti').textContent = formatNumber(agg.ltiCount);
+            document.getElementById('mgr-sum-rec').textContent = formatNumber(agg.recordableCount);
+
+            const pendingTotal =
+                appState.periodicReports.filter(r => r.approvalStatus === 'pending').length +
+                appState.anomalies.filter(a => a.approvalStatus === 'pending').length +
+                appState.incidents.filter(i => i.approvalStatus === 'pending').length;
+            document.getElementById('mgr-pending-banner-text').textContent = `${pendingTotal} مورد در انتظار بررسی و تأیید شماست`;
+
+            // رندر عملکرد پیمانکاران
+            document.getElementById('mgr-dashboard-contractors').innerHTML = appState.contractors.map(c => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <div>
+                        <div class="text-xs font-extrabold text-slate-900">${c.name} ${!c.active ? '<span class="text-[10px] text-rose-500">(غیرفعال)</span>' : ''}</div>
+                        <div class="text-[11px] text-slate-500">سرپرست HSE: ${c.hseLead} • پرسنل: ${c.workers}</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-black bg-emerald-100 text-emerald-800">${c.baseAuditScore} / 100</span>
+                </div>
+            `).join('');
+        }
+
+        // ==================== صندوق تأیید گزارش‌ها و آنومالی‌ها (پنل مدیریت) ====================
+        function switchApprovalSubTab(sub) {
+            currentApprovalSubTab = sub;
+            ['reports', 'anomalies', 'incidents'].forEach(s => {
+                document.getElementById(`appr-sub-${s}`).className = s === sub
+                    ? 'py-2 rounded-xl text-xs font-extrabold bg-white text-slate-900 shadow-xs'
+                    : 'py-2 rounded-xl text-xs font-bold text-slate-600';
+            });
+            renderManagerApprovals();
+        }
+
+        function renderManagerApprovals() {
+            document.getElementById('cnt-appr-rep').textContent = appState.periodicReports.length;
+            document.getElementById('cnt-appr-anom').textContent = appState.anomalies.length;
+            document.getElementById('cnt-appr-inc').textContent = appState.incidents.length;
+
+            const container = document.getElementById('mgr-approvals-container');
+
+            if (currentApprovalSubTab === 'reports') {
+                if (!appState.periodicReports.length) {
+                    container.innerHTML = '<div class="bg-white p-6 rounded-2xl text-center text-xs text-slate-400">گزارشی ثبت نشده است.</div>';
+                    return;
+                }
+                container.innerHTML = appState.periodicReports.map(rep => {
+                    const kpis = calculateReportKPIs(rep);
+                    const periodStr = Number(rep.week) === 0 ? `ماهانه (سال ${rep.year} - ماه ${rep.month})` : `هفته ${rep.week} (سال ${rep.year} - ماه ${rep.month})`;
+                    return `
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="text-xs font-black text-indigo-700">${rep.projectName}</span>
+                                        <span class="text-xs font-bold text-slate-700">| شرکت: ${rep.companyName}</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 mt-1">${periodStr} • ثبت توسط: ${rep.createdBy}</p>
+                                </div>
+                                ${getApprovalBadgeHTML(rep.approvalStatus)}
+                            </div>
+
+                            <div class="grid grid-cols-4 gap-1.5 bg-slate-50 p-2 rounded-xl text-center text-[11px] border border-slate-200/70">
+                                <div><span class="text-[9px] text-slate-500 block">LTIR OSHA</span><strong dir="ltr">${kpis.ltirOsha}</strong></div>
+                                <div class="border-r border-slate-200"><span class="text-[9px] text-slate-500 block">LTIR IOGP</span><strong dir="ltr">${kpis.ltirIogp}</strong></div>
+                                <div class="border-r border-slate-200"><span class="text-[9px] text-slate-500 block">TRIR</span><strong dir="ltr">${kpis.trirOsha}</strong></div>
+                                <div class="border-r border-slate-200"><span class="text-[9px] text-slate-500 block">نرخ بستن</span><strong dir="ltr">${kpis.closureRate}%</strong></div>
+                            </div>
+
+                            <!-- کنترل‌های تأیید و مشاهده فرم -->
+                            <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
+                                <button onclick="openFormalReportView('${rep.id}')" class="bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1">
+                                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-amber-400"></i>
+                                    <span>فرم کامل / PDF</span>
+                                </button>
+                                <button onclick="approvePeriodicReport('${rep.id}', 'approved')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1">
+                                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                    <span>تأیید نهایی</span>
+                                </button>
+                                <button onclick="requestRevisionReport('${rep.id}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold px-3 py-2 rounded-xl">
+                                    نیاز به اصلاح
+                                </button>
+                                <button onclick="editPeriodicReport('${rep.id}')" class="bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-2 rounded-xl">
+                                    ویرایش
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else if (currentApprovalSubTab === 'anomalies') {
+                container.innerHTML = appState.anomalies.map(a => {
+                    const cont = appState.contractors.find(c => c.id === a.contractorId)?.name || '-';
+                    return `
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-slate-800">${a.id} • ${a.type}</span>
+                                ${getApprovalBadgeHTML(a.approvalStatus)}
+                            </div>
+                            ${a.photo ? `<img src="${a.photo}" class="w-full h-36 object-cover rounded-xl">` : ''}
+                            <p class="text-xs font-bold text-slate-900">${a.description}</p>
+                            <p class="text-[11px] text-slate-500">${a.project} | ${cont} | ثبت: ${a.createdBy}</p>
+                            <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                                <button onclick="updateAnomalyApproval('${a.id}', 'approved')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">تأیید آنومالی</button>
+                                <button onclick="closeAnomalyByManager('${a.id}')" class="bg-indigo-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">
+                                    ${a.status === 'closed' ? 'بسته شده ✓' : 'تأیید رفع نقص و بستن'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                container.innerHTML = appState.incidents.map(inc => {
+                    const cont = appState.contractors.find(c => c.id === inc.contractorId)?.name || '-';
+                    return `
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-rose-700">${inc.id} • ${inc.category}</span>
+                                ${getApprovalBadgeHTML(inc.approvalStatus)}
+                            </div>
+                            <p class="text-xs font-bold text-slate-900">${inc.description}</p>
+                            <p class="text-[11px] text-slate-500">${inc.project} | ${cont} | ${inc.datetime}</p>
+                            <div class="flex gap-2 pt-2 border-t border-slate-100">
+                                <button onclick="updateIncidentApproval('${inc.id}', 'approved')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">تأیید گزارش حادثه</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function approvePeriodicReport(id, status) {
+            const idx = appState.periodicReports.findIndex(r => r.id === id);
+            if (idx === -1) return;
+            appState.periodicReports[idx].approvalStatus = status;
+            appState.periodicReports[idx].approvedBy = appState.session.userName;
+            appState.periodicReports[idx].managerNote = '';
+            saveState();
+            renderManagerApprovals();
+            updateHeaderQueueBadge();
+            showToast('گزارش HSE به صورت رسمی تأیید شد.');
+        }
+
+        function requestRevisionReport(id) {
+            const idx = appState.periodicReports.findIndex(r => r.id === id);
+            if (idx === -1) return;
+            appState.periodicReports[idx].approvalStatus = 'revision';
+            appState.periodicReports[idx].managerNote = 'لطفاً آمار نفر-ساعت و آنومالی‌ها مجدداً بررسی و اصلاح شود.';
+            saveState();
+            renderManagerApprovals();
+            updateHeaderQueueBadge();
+            showToast('گزارش جهت اصلاح به کارشناس ارجاع داده شد.');
+        }
+
+        function updateAnomalyApproval(id, status) {
+            const idx = appState.anomalies.findIndex(a => a.id === id);
+            if (idx === -1) return;
+            appState.anomalies[idx].approvalStatus = status;
+            saveState();
+            renderManagerApprovals();
+            updateHeaderQueueBadge();
+            showToast('آنومالی تأیید شد.');
+        }
+
+        function closeAnomalyByManager(id) {
+            const idx = appState.anomalies.findIndex(a => a.id === id);
+            if (idx === -1) return;
+            appState.anomalies[idx].status = 'closed';
+            appState.anomalies[idx].approvalStatus = 'approved';
+            saveState();
+            renderManagerApprovals();
+            updateHeaderQueueBadge();
+            showToast('آنومالی بسته و تأیید نهایی شد.');
+        }
+
+        function updateIncidentApproval(id, status) {
+            const idx = appState.incidents.findIndex(i => i.id === id);
+            if (idx === -1) return;
+            appState.incidents[idx].approvalStatus = status;
+            saveState();
+            renderManagerApprovals();
+            updateHeaderQueueBadge();
+            showToast('گزارش حادثه تأیید شد.');
+        }
+
+        // ==================== مدیریت و ویرایش پروژه‌ها و پیمانکاران (پنل مدیریت) ====================
+        function renderManagerProjectsAndContractors() {
+            document.getElementById('mgr-projects-list').innerHTML = appState.projects.map(p => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-extrabold text-slate-900">${p.name}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${p.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+                                ${p.active ? 'فعال' : 'غیرفعال'}
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-0.5">کد: ${p.code || '-'} • کارفرما/محدوده: ${p.client || '-'}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="openProjectModal('${p.id}')" class="p-2 rounded-xl bg-white border border-slate-200 text-indigo-600 hover:bg-indigo-50" title="ویرایش پروژه">
+                            <i data-lucide="edit-3" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="deleteProject('${p.id}')" class="p-2 rounded-xl bg-white border border-slate-200 text-rose-600 hover:bg-rose-50" title="حذف پروژه">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('mgr-contractors-list').innerHTML = appState.contractors.map(c => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-extrabold text-slate-900">${c.name}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${c.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+                                ${c.active ? 'فعال' : 'غیرفعال'}
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-0.5">قرارداد: ${c.contractNo || '-'} • سرپرست HSE: ${c.hseLead} • پرسنل: ${c.workers}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="openContractorModal('${c.id}')" class="p-2 rounded-xl bg-white border border-slate-200 text-indigo-600 hover:bg-indigo-50" title="ویرایش پیمانکار">
+                            <i data-lucide="edit-3" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="deleteContractor('${c.id}')" class="p-2 rounded-xl bg-white border border-slate-200 text-rose-600 hover:bg-rose-50" title="حذف پیمانکار">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function openProjectModal(editId = '') {
+            document.getElementById('proj-edit-id').value = editId;
+            if (editId) {
+                const p = appState.projects.find(x => x.id === editId);
+                if (!p) return;
+                document.getElementById('proj-modal-title').textContent = 'ویرایش طرح / پروژه';
+                document.getElementById('proj-name').value = p.name;
+                document.getElementById('proj-code').value = p.code || '';
+                document.getElementById('proj-client').value = p.client || '';
+                document.getElementById('proj-active').value = String(p.active);
+            } else {
+                document.getElementById('proj-modal-title').textContent = 'افزودن طرح / پروژه جدید';
+                document.getElementById('proj-name').value = '';
+                document.getElementById('proj-code').value = '';
+                document.getElementById('proj-client').value = '';
+                document.getElementById('proj-active').value = 'true';
+            }
+            document.getElementById('project-modal').classList.remove('hidden');
+        }
+        function closeProjectModal() { document.getElementById('project-modal').classList.add('hidden'); }
+
+        function submitProjectForm(e) {
+            e.preventDefault();
+            const editId = document.getElementById('proj-edit-id').value;
+            const data = {
+                id: editId || ('p_' + Date.now()),
+                name: document.getElementById('proj-name').value.trim(),
+                code: document.getElementById('proj-code').value.trim(),
+                client: document.getElementById('proj-client').value.trim(),
+                active: document.getElementById('proj-active').value === 'true'
+            };
+
+            if (editId) {
+                const idx = appState.projects.findIndex(x => x.id === editId);
+                if (idx !== -1) appState.projects[idx] = data;
+                showToast('اطلاعات پروژه ویرایش شد.');
+            } else {
+                appState.projects.push(data);
+                showToast('پروژه جدید ثبت شد.');
+            }
+            saveState();
+            closeProjectModal();
+            renderManagerProjectsAndContractors();
+        }
+
+        function deleteProject(id) {
+            appState.projects = appState.projects.filter(p => p.id !== id);
+            saveState();
+            renderManagerProjectsAndContractors();
+            showToast('پروژه حذف شد.');
+        }
+
+        function openContractorModal(editId = '') {
+            document.getElementById('cont-edit-id').value = editId;
+            if (editId) {
+                const c = appState.contractors.find(x => x.id === editId);
+                if (!c) return;
+                document.getElementById('cont-modal-title').textContent = 'ویرایش شرکت پیمانکار';
+                document.getElementById('cont-name').value = c.name;
+                document.getElementById('cont-contract').value = c.contractNo || '';
+                document.getElementById('cont-workers').value = c.workers || 0;
+                document.getElementById('cont-hse-lead').value = c.hseLead || '';
+                document.getElementById('cont-audit-score').value = c.baseAuditScore || 90;
+                document.getElementById('cont-active').value = String(c.active);
+            } else {
+                document.getElementById('cont-modal-title').textContent = 'افزودن شرکت پیمانکار جدید';
+                document.getElementById('cont-name').value = '';
+                document.getElementById('cont-contract').value = '';
+                document.getElementById('cont-workers').value = 120;
+                document.getElementById('cont-hse-lead').value = '';
+                document.getElementById('cont-audit-score').value = 90;
+                document.getElementById('cont-active').value = 'true';
+            }
+            document.getElementById('contractor-modal').classList.remove('hidden');
+        }
+        function closeContractorModal() { document.getElementById('contractor-modal').classList.add('hidden'); }
+
+        function submitContractorForm(e) {
+            e.preventDefault();
+            const editId = document.getElementById('cont-edit-id').value;
+            const data = {
+                id: editId || ('c_' + Date.now()),
+                name: document.getElementById('cont-name').value.trim(),
+                contractNo: document.getElementById('cont-contract').value.trim(),
+                workers: Number(document.getElementById('cont-workers').value) || 0,
+                hseLead: document.getElementById('cont-hse-lead').value.trim(),
+                baseAuditScore: Number(document.getElementById('cont-audit-score').value) || 90,
+                active: document.getElementById('cont-active').value === 'true'
+            };
+
+            if (editId) {
+                const idx = appState.contractors.findIndex(x => x.id === editId);
+                if (idx !== -1) appState.contractors[idx] = data;
+                showToast('اطلاعات پیمانکار به‌روزرسانی شد.');
+            } else {
+                appState.contractors.push(data);
+                showToast('پیمانکار جدید اضافه شد.');
+            }
+            saveState();
+            closeContractorModal();
+            renderManagerProjectsAndContractors();
+        }
+
+        function deleteContractor(id) {
+            appState.contractors = appState.contractors.filter(c => c.id !== id);
+            saveState();
+            renderManagerProjectsAndContractors();
+            showToast('پیمانکار حذف شد.');
+        }
+
+        // ==================== فرم گزارش ۲۹ ردیفی HSE و مودال‌ها ====================
+        function populateActiveDropdowns() {
+            const activeProjects = appState.projects.filter(p => p.active);
+            const activeContractors = appState.contractors.filter(c => c.active);
+
+            const projHTML = activeProjects.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+            const contNameHTML = activeContractors.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+            const contIdHTML = activeContractors.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+            document.getElementById('rep-projectName').innerHTML = projHTML;
+            document.getElementById('rep-companyName').innerHTML = contNameHTML;
+            document.getElementById('anom-project').innerHTML = projHTML;
+            document.getElementById('anom-contractor').innerHTML = contIdHTML;
+            document.getElementById('inc-project').innerHTML = projHTML;
+            document.getElementById('inc-contractor').innerHTML = contIdHTML;
+        }
+
+        function openPeriodicReportModal() {
+            populateActiveDropdowns();
+            document.getElementById('rep-edit-id').value = '';
+            document.getElementById('rep-modal-title').textContent = 'ثبت گزارش ماهانه / هفتگی HSE';
+            document.getElementById('periodic-report-form').reset();
+            document.getElementById('rep-year').value = 1405;
+            document.getElementById('rep-month').value = 9;
+            document.getElementById('rep-week').value = 0;
+            updateLiveReportKPIs();
+            document.getElementById('periodic-report-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function editPeriodicReport(id) {
+            const rep = appState.periodicReports.find(r => r.id === id);
+            if (!rep) return;
+            populateActiveDropdowns();
+
+            document.getElementById('rep-edit-id').value = rep.id;
+            document.getElementById('rep-modal-title').textContent = 'ویرایش گزارش HSE';
+            document.getElementById('rep-projectName').value = rep.projectName;
+            document.getElementById('rep-companyName').value = rep.companyName;
+            document.getElementById('rep-year').value = rep.year;
+            document.getElementById('rep-month').value = rep.month;
+            document.getElementById('rep-week').value = rep.week;
+            document.getElementById('rep-totalManHours').value = rep.totalManHours;
+            document.getElementById('rep-debrisManHours').value = rep.debrisManHours;
+            document.getElementById('rep-safeManHours').value = rep.safeManHours;
+            document.getElementById('rep-pssrMeetings').value = rep.pssrMeetings;
+            document.getElementById('rep-pssrClosed').value = rep.pssrClosed;
+            document.getElementById('rep-pssrActionPlan').value = rep.pssrActionPlan;
+            document.getElementById('rep-trainingHours').value = rep.trainingHours;
+            document.getElementById('rep-tbmCount').value = rep.tbmCount;
+            document.getElementById('rep-inductionCount').value = rep.inductionCount;
+            document.getElementById('rep-ptwCount').value = rep.ptwCount;
+            document.getElementById('rep-hseStaff').value = rep.hseStaff;
+            document.getElementById('rep-clinicStaff').value = rep.clinicStaff;
+            document.getElementById('rep-firefighters').value = rep.firefighters;
+            document.getElementById('rep-ambulances').value = rep.ambulances;
+            document.getElementById('rep-fireTrucks').value = rep.fireTrucks;
+            document.getElementById('rep-ltiCount').value = rep.ltiCount;
+            document.getElementById('rep-recordableCount').value = rep.recordableCount;
+            document.getElementById('rep-sifCount').value = rep.sifCount;
+            document.getElementById('rep-nearMissCount').value = rep.nearMissCount;
+            document.getElementById('rep-fireDrills').value = rep.fireDrills;
+            document.getElementById('rep-gasDrills').value = rep.gasDrills;
+            document.getElementById('rep-evacDrills').value = rep.evacDrills;
+            document.getElementById('rep-anomaliesIssued').value = rep.anomaliesIssued;
+            document.getElementById('rep-anomaliesClosed').value = rep.anomaliesClosed;
+
+            updateLiveReportKPIs();
+            document.getElementById('periodic-report-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+        function closePeriodicReportModal() { document.getElementById('periodic-report-modal').classList.add('hidden'); }
+
+        function updateLiveReportKPIs() {
+            const kpis = calculateReportKPIs({
+                totalManHours: document.getElementById('rep-totalManHours').value,
+                ltiCount: document.getElementById('rep-ltiCount').value,
+                recordableCount: document.getElementById('rep-recordableCount').value,
+                anomaliesIssued: document.getElementById('rep-anomaliesIssued').value,
+                anomaliesClosed: document.getElementById('rep-anomaliesClosed').value
+            });
+            document.getElementById('live-ltir-osha').textContent = kpis.ltirOsha;
+            document.getElementById('live-ltir-iogp').textContent = kpis.ltirIogp;
+            document.getElementById('live-trir').textContent = `${kpis.trirOsha} / ${kpis.trirIogp}`;
+            document.getElementById('live-closure').textContent = `${kpis.closureRate}%`;
+        }
+
+        function submitPeriodicReport(e) {
+            e.preventDefault();
+            const editId = document.getElementById('rep-edit-id').value;
+            const isManager = appState.session.role === 'manager';
+
+            const reportData = {
+                id: editId || ('REP-' + Date.now()),
+                projectName: document.getElementById('rep-projectName').value,
+                companyName: document.getElementById('rep-companyName').value,
+                year: Number(document.getElementById('rep-year').value) || 1405,
+                month: Number(document.getElementById('rep-month').value) || 1,
+                week: Number(document.getElementById('rep-week').value) || 0,
+                totalManHours: Number(document.getElementById('rep-totalManHours').value) || 0,
+                debrisManHours: Number(document.getElementById('rep-debrisManHours').value) || 0,
+                safeManHours: Number(document.getElementById('rep-safeManHours').value) || 0,
+                pssrMeetings: Number(document.getElementById('rep-pssrMeetings').value) || 0,
+                pssrClosed: Number(document.getElementById('rep-pssrClosed').value) || 0,
+                pssrActionPlan: Number(document.getElementById('rep-pssrActionPlan').value) || 0,
+                trainingHours: Number(document.getElementById('rep-trainingHours').value) || 0,
+                tbmCount: Number(document.getElementById('rep-tbmCount').value) || 0,
+                inductionCount: Number(document.getElementById('rep-inductionCount').value) || 0,
+                ptwCount: Number(document.getElementById('rep-ptwCount').value) || 0,
+                hseStaff: Number(document.getElementById('rep-hseStaff').value) || 0,
+                clinicStaff: Number(document.getElementById('rep-clinicStaff').value) || 0,
+                firefighters: Number(document.getElementById('rep-firefighters').value) || 0,
+                ambulances: Number(document.getElementById('rep-ambulances').value) || 0,
+                fireTrucks: Number(document.getElementById('rep-fireTrucks').value) || 0,
+                ltiCount: Number(document.getElementById('rep-ltiCount').value) || 0,
+                recordableCount: Number(document.getElementById('rep-recordableCount').value) || 0,
+                sifCount: Number(document.getElementById('rep-sifCount').value) || 0,
+                nearMissCount: Number(document.getElementById('rep-nearMissCount').value) || 0,
+                fireDrills: Number(document.getElementById('rep-fireDrills').value) || 0,
+                gasDrills: Number(document.getElementById('rep-gasDrills').value) || 0,
+                evacDrills: Number(document.getElementById('rep-evacDrills').value) || 0,
+                anomaliesIssued: Number(document.getElementById('rep-anomaliesIssued').value) || 0,
+                anomaliesClosed: Number(document.getElementById('rep-anomaliesClosed').value) || 0,
+                createdBy: appState.session.userName,
+                createdAt: new Date().toLocaleDateString('fa-IR'),
+                approvalStatus: isManager ? 'approved' : 'pending',
+                approvedBy: isManager ? appState.session.userName : '',
+                managerNote: '',
+                syncStatus: 'pending_sync'
+            };
+
+            if (editId) {
+                const idx = appState.periodicReports.findIndex(r => r.id === editId);
+                if (idx !== -1) appState.periodicReports[idx] = reportData;
+            } else {
+                appState.periodicReports.unshift(reportData);
+            }
+
+            saveState();
+            closePeriodicReportModal();
+            bootWorkspace();
+            showToast(isManager ? 'گزارش ثبت و تأیید شد.' : 'گزارش ثبت شد و در صف تأیید مدیر قرار گرفت.');
+        }
+
+        function openFormalReportView(id) {
+            const rep = appState.periodicReports.find(r => r.id === id);
+            if (!rep) return;
+
+            const kpis = calculateReportKPIs(rep);
+            document.getElementById('formal-title').textContent = Number(rep.week) === 0 ? 'گزارش ماهانه‌ی HSE' : `گزارش هفتگی HSE (هفته ${rep.week})`;
+            document.getElementById('formal-subtitle').textContent = `پروژه: ${rep.projectName} | شرکت: ${rep.companyName}`;
+
+            const stamp = document.getElementById('formal-approval-stamp');
+            if (rep.approvalStatus === 'approved') {
+                stamp.textContent = `تأیید شده توسط: ${rep.approvedBy || 'مدیر HSE'}`;
+                stamp.className = 'mt-2 inline-block text-[11px] font-extrabold px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+            } else {
+                stamp.textContent = 'وضعیت: در انتظار تأیید نهایی مدیریت';
+                stamp.className = 'mt-2 inline-block text-[11px] font-extrabold px-3 py-0.5 rounded-full bg-amber-100 text-amber-800';
+            }
+
+            document.getElementById('formal-kpis-box').innerHTML = `
+                <div class="bg-white p-2 rounded-lg border border-slate-200">
+                    <span class="text-[10px] text-slate-500 block">LTIR (OSHA ۲۰۰k)</span>
+                    <strong class="text-sm font-black text-slate-900" dir="ltr">${kpis.ltirOsha}</strong>
+                </div>
+                <div class="bg-white p-2 rounded-lg border border-slate-200">
+                    <span class="text-[10px] text-slate-500 block">LTIR (IOGP ۱M)</span>
+                    <strong class="text-sm font-black text-indigo-700" dir="ltr">${kpis.ltirIogp}</strong>
+                </div>
+                <div class="bg-white p-2 rounded-lg border border-slate-200">
+                    <span class="text-[10px] text-slate-500 block">TRIR (OSHA / IOGP)</span>
+                    <strong class="text-xs font-black text-amber-700" dir="ltr">${kpis.trirOsha} / ${kpis.trirIogp}</strong>
+                </div>
+                <div class="bg-white p-2 rounded-lg border border-slate-200">
+                    <span class="text-[10px] text-slate-500 block">نرخ بستن آنومالی</span>
+                    <strong class="text-sm font-black text-emerald-700" dir="ltr">${kpis.closureRate}%</strong>
+                </div>
+            `;
+
+            const rows = [
+                ['نام پروژه', rep.projectName],
+                ['نام شرکت', rep.companyName],
+                ['سال', rep.year],
+                ['ماه', rep.month],
+                ['هفته‌ی سال (۰ = ماهانه)', rep.week],
+                ['کل نفر ساعت کارکرد', formatNumber(rep.totalManHours)],
+                ['نفر ساعت آواربرداری', formatNumber(rep.debrisManHours)],
+                ['نفر ساعت بدون حادثه', formatNumber(rep.safeManHours)],
+                ['جلسات PSSR برگزارشده', formatNumber(rep.pssrMeetings)],
+                ['چک‌لیست‌های PSSR بسته‌شده', formatNumber(rep.pssrClosed)],
+                ['موارد Action Plan چک‌لیست‌های PSSR', formatNumber(rep.pssrActionPlan)],
+                ['نفر ساعت آموزش HSE', formatNumber(rep.trainingHours)],
+                ['تعداد TBM', formatNumber(rep.tbmCount)],
+                ['تعداد HSE Induction', formatNumber(rep.inductionCount)],
+                ['پروانه کار صادرشده', formatNumber(rep.ptwCount)],
+                ['تعداد نفرات HSE', formatNumber(rep.hseStaff)],
+                ['تعداد نفرات کلینیک', formatNumber(rep.clinicStaff)],
+                ['تعداد نفرات آتش‌نشان', formatNumber(rep.firefighters)],
+                ['تعداد آمبولانس', formatNumber(rep.ambulances)],
+                ['تعداد خودروی آتش‌نشانی', formatNumber(rep.fireTrucks)],
+                ['تعداد LTI', formatNumber(rep.ltiCount)],
+                ['تعداد حوادث ثبت‌شده (Recordable)', formatNumber(rep.recordableCount)],
+                ['حوادث جدی / فوتی (SIF)', formatNumber(rep.sifCount)],
+                ['تعداد شبه‌حادثه', formatNumber(rep.nearMissCount)],
+                ['مانور آتش‌نشانی', formatNumber(rep.fireDrills)],
+                ['مانور نشت گاز', formatNumber(rep.gasDrills)],
+                ['مانور تخلیه‌ی اضطراری', formatNumber(rep.evacDrills)],
+                ['آنومالی صادرشده', formatNumber(rep.anomaliesIssued)],
+                ['آنومالی بسته شده', formatNumber(rep.anomaliesClosed)]
+            ];
+
+            document.getElementById('formal-rows-table').innerHTML = rows.map((r, i) => `
+                <div class="grid grid-cols-2 ${i % 2 === 0 ? 'bg-white' : 'bg-slate-50'} px-3 py-1.5 items-center">
+                    <span class="font-bold text-slate-700">${r[0]}</span>
+                    <span class="text-center font-extrabold text-slate-900 bg-slate-100/80 border border-slate-200 rounded py-0.5">${r[1]}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('formal-footer-author').textContent = `تنظیم‌کننده: ${rep.createdBy} (${rep.createdAt})`;
+            document.getElementById('formal-footer-approver').textContent = rep.approvedBy ? `تأییدکننده: ${rep.approvedBy}` : 'امضاء مدیر HSE: ..................';
+            document.getElementById('formal-report-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+        function closeFormalReportModal() { document.getElementById('formal-report-modal').classList.add('hidden'); }
+
+        // ==================== مودال ثبت آنومالی و حادثه ====================
+        function openAnomalyModal() {
+            populateActiveDropdowns();
+            tempUploadedPhoto = null;
+            document.getElementById('photo-preview-container').classList.add('hidden');
+            document.getElementById('photo-label-text').textContent = 'گرفتن عکس / انتخاب از گالری';
+            document.getElementById('anomaly-modal').classList.remove('hidden');
+        }
+        function closeAnomalyModal() { document.getElementById('anomaly-modal').classList.add('hidden'); }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 800;
+                    let w = img.width, h = img.height;
+                    if (w > h && w > maxDim) { h *= maxDim / w; w = maxDim; }
+                    else if (h > maxDim) { w *= maxDim / h; h = maxDim; }
+                    canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    tempUploadedPhoto = canvas.toDataURL('image/jpeg', 0.65);
+                    document.getElementById('photo-preview-img').src = tempUploadedPhoto;
+                    document.getElementById('photo-preview-container').classList.remove('hidden');
+                    document.getElementById('photo-label-text').textContent = 'تصویر پیوست شد ✓';
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        function clearUploadedPhoto() {
+            tempUploadedPhoto = null;
+            document.getElementById('photo-preview-container').classList.add('hidden');
+            document.getElementById('photo-label-text').textContent = 'گرفتن عکس / انتخاب از گالری';
+        }
+
+        function submitAnomaly(e) {
+            e.preventDefault();
+            const isManager = appState.session.role === 'manager';
+            appState.anomalies.unshift({
+                id: 'ANM-' + (100 + appState.anomalies.length + 1),
+                project: document.getElementById('anom-project').value,
+                contractorId: document.getElementById('anom-contractor').value,
+                type: document.getElementById('anom-type').value,
+                risk: document.getElementById('anom-risk').value,
+                location: document.getElementById('anom-location').value.trim(),
+                description: document.getElementById('anom-desc').value.trim(),
+                correctiveAction: document.getElementById('anom-action').value.trim(),
+                status: 'open',
+                approvalStatus: isManager ? 'approved' : 'pending',
+                managerNote: '',
+                createdBy: appState.session.userName,
+                createdAt: new Date().toLocaleDateString('fa-IR'),
+                photo: tempUploadedPhoto,
+                syncStatus: 'pending_sync'
+            });
+            saveState();
+            e.target.reset();
+            closeAnomalyModal();
+            bootWorkspace();
+            showToast('آنومالی ثبت شد.');
+        }
+
+        function openIncidentModal() {
+            populateActiveDropdowns();
+            document.getElementById('inc-datetime').value = new Date().toLocaleDateString('fa-IR');
+            document.getElementById('incident-modal').classList.remove('hidden');
+        }
+        function closeIncidentModal() { document.getElementById('incident-modal').classList.add('hidden'); }
+
+        function submitIncident(e) {
+            e.preventDefault();
+            const isManager = appState.session.role === 'manager';
+            appState.incidents.unshift({
+                id: 'INC-' + (200 + appState.incidents.length + 1),
+                category: document.getElementById('inc-category').value,
+                contractorId: document.getElementById('inc-contractor').value,
+                project: document.getElementById('inc-project').value,
+                datetime: document.getElementById('inc-datetime').value.trim(),
+                description: document.getElementById('inc-desc').value.trim(),
+                rootCause: document.getElementById('inc-rootcause').value.trim(),
+                capa: document.getElementById('inc-capa').value.trim(),
+                approvalStatus: isManager ? 'approved' : 'pending',
+                managerNote: '',
+                reportedBy: appState.session.userName,
+                syncStatus: 'pending_sync'
+            });
+            saveState();
+            e.target.reset();
+            closeIncidentModal();
+            bootWorkspace();
+            showToast('گزارش حادثه ثبت شد.');
+        }
+
+        // ==================== تنظیمات مدیر، خروجی اکسل و فایل پشتیبان ====================
+        function renderManagerSettingsTab() {
+            document.getElementById('set-manager-pin').value = appState.security.managerPin;
+            document.getElementById('set-officer-pin').value = appState.security.officerPin;
+            document.getElementById('mgr-server-url').value = appState.security.serverUrl || '';
+        }
+
+        function saveSecurityAndServerSettings() {
+            const mPin = document.getElementById('set-manager-pin').value.trim();
+            const oPin = document.getElementById('set-officer-pin').value.trim();
+            if (mPin) appState.security.managerPin = mPin;
+            if (oPin) appState.security.officerPin = oPin;
+            appState.security.serverUrl = document.getElementById('mgr-server-url').value.trim().replace(/\/$/, '');
+            saveState();
+            showToast('تنظیمات امنیتی و سرور ذخیره شد.');
+        }
+
+        function saveServerUrlFromInput(inputId) {
+            appState.security.serverUrl = document.getElementById(inputId).value.trim().replace(/\/$/, '');
+            saveState();
+            showToast('آدرس سرور ذخیره شد.');
+        }
+
+        async function triggerManualSync() {
+            showToast(appState.security.serverUrl ? 'در حال ارسال داده‌ها به سرور...' : 'آدرس سرور ثبت نشده؛ فعلاً از دکمه «دریافت فایل گزارش» استفاده کنید.', 'error');
+        }
+
+        function exportToCSV(type) {
+            let csvRows = [];
+            let filename = `HSE_${type}_${new Date().toISOString().slice(0,10)}.csv`;
+
+            if (type === 'periodic_reports') {
+                csvRows.push([
+                    'وضعیت تأیید', 'نام پروژه', 'نام شرکت', 'سال', 'ماه', 'هفته سال',
+                    'کل نفر ساعت کارکرد', 'نفر ساعت آواربرداری', 'نفر ساعت بدون حادثه',
+                    'جلسات PSSR برگزارشده', 'چک‌لیست PSSR بسته‌شده', 'موارد Action Plan PSSR',
+                    'نفر ساعت آموزش HSE', 'تعداد TBM', 'تعداد HSE Induction', 'پروانه کار صادرشده',
+                    'تعداد نفرات HSE', 'تعداد نفرات کلینیک', 'تعداد نفرات آتش‌نشان', 'تعداد آمبولانس', 'تعداد خودروی آتش‌نشانی',
+                    'تعداد LTI', 'حوادث ثبت‌شده Recordable', 'حوادث جدی/فوتی SIF', 'تعداد شبه‌حادثه',
+                    'مانور آتش‌نشانی', 'مانور نشت گاز', 'مانور تخلیه اضطراری',
+                    'آنومالی صادرشده', 'آنومالی بسته شده',
+                    'LTIR (OSHA 200k)', 'LTIR (IOGP 1M)', 'TRIR (OSHA)', 'TRIR (IOGP)', 'نرخ بستن آنومالی (%)'
+                ].join(','));
+
+                appState.periodicReports.forEach(r => {
+                    const kpis = calculateReportKPIs(r);
+                    csvRows.push([
+                        r.approvalStatus === 'approved' ? 'تأیید شده' : 'منتظر تأیید',
+                        `"${r.projectName}"`, `"${r.companyName}"`, r.year, r.month, r.week,
+                        r.totalManHours, r.debrisManHours, r.safeManHours,
+                        r.pssrMeetings, r.pssrClosed, r.pssrActionPlan,
+                        r.trainingHours, r.tbmCount, r.inductionCount, r.ptwCount,
+                        r.hseStaff, r.clinicStaff, r.firefighters, r.ambulances, r.fireTrucks,
+                        r.ltiCount, r.recordableCount, r.sifCount, r.nearMissCount,
+                        r.fireDrills, r.gasDrills, r.evacDrills,
+                        r.anomaliesIssued, r.anomaliesClosed,
+                        kpis.ltirOsha, kpis.ltirIogp, kpis.trirOsha, kpis.trirIogp, kpis.closureRate
+                    ].join(','));
+                });
+            } else if (type === 'anomalies') {
+                csvRows.push(['کد', 'وضعیت تأیید', 'پروژه', 'پیمانکار', 'نوع', 'ریسک', 'موقعیت', 'شرح', 'وضعیت اجرا'].join(','));
+                appState.anomalies.forEach(a => {
+                    const cont = appState.contractors.find(c => c.id === a.contractorId)?.name || '';
+                    csvRows.push([a.id, a.approvalStatus, `"${a.project}"`, `"${cont}"`, `"${a.type}"`, a.risk, `"${a.location}"`, `"${a.description}"`, a.status].join(','));
+                });
+            } else {
+                csvRows.push(['کد', 'دسته‌بندی', 'پروژه', 'پیمانکار', 'تاریخ', 'شرح', 'علت ریشه‌ای', 'اقدام پیشگیرانه'].join(','));
+                appState.incidents.forEach(i => {
+                    const cont = appState.contractors.find(c => c.id === i.contractorId)?.name || '';
+                    csvRows.push([i.id, i.category, `"${i.project}"`, `"${cont}"`, i.datetime, `"${i.description}"`, `"${i.rootCause}"`, `"${i.capa}"`].join(','));
+                });
+            }
+
+            const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            link.click();
+            showToast('فایل اکسل دانلود شد.');
+        }
+
+        function exportJSONBackup() {
+            const payload = {
+                exportedBy: appState.session.userName,
+                exportedAt: new Date().toISOString(),
+                periodicReports: appState.periodicReports,
+                anomalies: appState.anomalies,
+                incidents: appState.incidents
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `HSE_Report_${appState.session.userName.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0,10)}.json`;
+            link.click();
+            showToast('فایل گزارش آماده ارسال شد.');
+        }
+
+        function importJSONBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imp = JSON.parse(e.target.result);
+                    let added = 0;
+                    (imp.periodicReports || []).forEach(r => {
+                        if (!appState.periodicReports.some(x => x.id === r.id)) {
+                            appState.periodicReports.unshift(r);
+                            added++;
+                        }
+                    });
+                    (imp.anomalies || []).forEach(a => {
+                        if (!appState.anomalies.some(x => x.id === a.id)) {
+                            appState.anomalies.unshift(a);
+                            added++;
+                        }
+                    });
+                    (imp.incidents || []).forEach(i => {
+                        if (!appState.incidents.some(x => x.id === i.id)) {
+                            appState.incidents.unshift(i);
+                            added++;
+                        }
+                    });
+                    saveState();
+                    bootWorkspace();
+                    showToast(`${added} رکورد جدید وارد صندوق تأیید مدیریت شد.`);
+                } catch (err) {
+                    showToast('فایل انتخاب‌شده معتبر نیست.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => { bootWorkspace(); });
+    </script>
+</body>
+</html>
